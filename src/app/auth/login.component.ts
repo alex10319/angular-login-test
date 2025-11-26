@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators, FormGroup } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
@@ -11,19 +11,31 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-  errorMessage: string = '';
+  form: FormGroup;
+  errorMessage = '';
 
-  constructor(
-    private fb: FormBuilder,
-    private router: Router
-  ) { }
+  private fb: FormBuilder = inject(FormBuilder);
+  private router: Router = inject(Router);
+
+  constructor() {
+    this.form = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]]
+    });
+  }
 
   onSubmit(): void {
-    const user: any = {};
+    this.errorMessage = '';
 
-    const { email, password } = user;
+    if (this.form.invalid) {
+      this.errorMessage = 'Email o contraseña inválidos';
+      return;
+    }
+
+    const { email, password } = this.form.value;
 
     if (email && password) {
+      localStorage.setItem('token', 'fake-jwt-token');
       this.router.navigate(['/dashboard']);
     } else {
       this.errorMessage = 'Email o contraseña incorrectos';
